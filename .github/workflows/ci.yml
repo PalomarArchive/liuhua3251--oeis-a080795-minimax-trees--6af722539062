@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  metadata:
+    name: Check metadata and Apache licence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b
+        with:
+          ruby-version: "3.3.12"
+          bundler-cache: true
+      - name: Reject retained template values
+        run: ruby scripts/validate-formalization.rb
+      - name: Detect the repository licence
+        run: |
+          bundle exec licensee detect LICENSE --json --no-packages --no-readme > "$RUNNER_TEMP/license.json"
+          ruby -rjson -e '
+            report = JSON.parse(File.read(ARGV.fetch(0)))
+            identifiers = report.fetch("licenses").map { |item| item.fetch("spdx_id") }
+            abort "LICENSE is not detected exactly as Apache-2.0" unless identifiers == ["Apache-2.0"]
+          ' "$RUNNER_TEMP/license.json"
+      - name: Check that the README names the Palomar submission form
+        run: grep -q "https://submit.palomar-registry.org/" README.md
+
+  build:
+    name: Build with Lean (warnings are errors) and audit axioms
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements before builds
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: true
+          build-args: "--wfail"
+      - name: Axiom audit
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess, sys
+          cfg = json.load(open("comparator.json"))
+          lines = [f"import {cfg['solution_module']}"]
+          lines += [f"#print axioms {name}" for name in cfg["theorem_names"]]
+          open("AxiomAudit.lean", "w").write("\n".join(lines) + "\n")
+          out = subprocess.run(["lake", "env", "lean", "AxiomAudit.lean"],
+                               capture_output=True, text=True)
+          print(out.stdout + out.stderr)
+          allowed = set(cfg["permitted_axioms"])
+          found = re.findall(r"depends on axioms: \[([^\]]*)\]", out.stdout)
+          used = {a.strip() for group in found for a in group.split(",") if a.strip()}
+          ok = out.returncode == 0 and used <= allowed and "sorryAx" not in out.stdout
+          sys.exit(0 if ok else 1)
+          PY
+
+  comparator:
+    name: Check statement against solution (lake comparator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements before builds
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Install bubblewrap for lake comparator's sandbox
+        # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor,
+        # which `bwrap` needs for the sandbox; the runner is disposable.
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Run the toolchain's lake comparator (Lean, NanoDa and con-ron kernels)
+        run: ./scripts/verify-comparator.sh

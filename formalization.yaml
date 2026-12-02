@@ -1,0 +1,235 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "OEIS A080795: Stephan's identity between minimax trees and ordered partitions into odd parts"
+  description: >-
+    A complete Lean 4 / Mathlib proof of Conjecture 85 of Ralf Stephan's "Prove or disprove. 100
+    conjectures from the OEIS" (2004): the number a(2n) of minimax trees on 2n nodes (OEIS A080795)
+    is 2^n times the number b(2n) of ordered partitions of a 2n-set into odd parts (OEIS A006154).
+    Both sequences are defined by the objects that they count. A minimax tree is a binary tree, with
+    left and right sons distinguished, whose labels are the elements of Fin n, each used once, such
+    that the label of every node is the minimum or the maximum of the labels in its subtree. An
+    ordered partition into odd parts is a list of pairwise disjoint finite sets of odd size with
+    union Fin n. The recurrences of both sequences are derived from these definitions by removing
+    the root of the tree, or the first part of the partition. Over the rational power series, with
+    ch_q = Σ q^k x^(2k)/(2k)! and sh_q = Σ q^k x^(2k+1)/(2k+1)!, the exponential generating function
+    A of a satisfies A' = 2A² − 1 and hence A (3 − ch_8) = 2 (1 + sh_8), by uniqueness for a linear
+    differential equation; the one of b is B = 1/(1 − sinh x). This gives
+    (A(x) + A(−x)) (3 − ch_8) = 4 and (B(x) + B(−x)) (3 − ch_4) = 4, and multiplying the coefficient
+    of x^m by 2^⌊m/2⌋ turns the second equation into the first. The version with the coefficients of
+    1/(1 − sinh x), as in Stephan's paper, the two recurrences, the generating function of A006154
+    and the first seven terms of both sequences are proved as well.
+  authors:
+    - "liuhua (GitHub: liuhua3251)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "liuhua (GitHub: liuhua3251)"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05A15", "05A18", "05A19", "05C05"]
+
+sources:
+  - title: "Prove or disprove. 100 conjectures from the OEIS"
+    authors:
+      - "Ralf Stephan"
+    id: "https://arxiv.org/abs/math/0409509v4"
+    type: "preprint"
+    location: "arXiv:math/0409509v4 (27 Nov 2004), Conjecture 85"
+    relationship: "formalizes"
+    note: >-
+      Source of the statement. Conjecture 85 says that the number of minimax trees with n nodes is
+      2^n times the number of labelled ordered partitions of a 2n-set into odd parts, that is,
+      2^n [x^(2n)/(2n)!] 1/(1 − sinh x); "n nodes" stands for 2n nodes, as in OEIS A080795. The
+      paper gives no proof, and the author's status page for the list (last changed 2005-10-25)
+      leaves number 85 blank. The proof formalized here was written for this repository.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "A080795: Number of minimax trees on n nodes"
+    contributors:
+      - name: "Emanuele Munarini"
+        role: "author of the sequence (Mar 14 2003)"
+      - name: "Ralf Stephan"
+        role: "proposer of the conjecture (formula of Apr 29 2004)"
+      - name: "Peter Bala"
+        role: "author of the comment giving the differential equation A' = 2A² − 1 (Jan 30 2011)"
+    id: "https://oeis.org/A080795"
+    type: "web page"
+    location: "The On-Line Encyclopedia of Integer Sequences, https://oeis.org/A080795"
+    relationship: "background"
+    note: >-
+      Defines minimax trees, gives the recurrence proved here as a_succ and the terms checked by
+      a_initial_values, and lists a(2n) = 2^n A006154(2n), n > 0, as conjectured (entry last modified
+      May 30 2026, consulted in December 2026).
+    license: "OEIS End-User License Agreement"
+    author_endorsement: "not-contacted"
+  - title: "A006154: Number of labeled ordered partitions of an n-set into odd parts"
+    contributors:
+      - name: "Simon Plouffe"
+        role: "author of the sequence"
+      - name: "Ralf Stephan"
+        role: "author of the recurrence (Apr 29 2004)"
+    id: "https://oeis.org/A006154"
+    type: "web page"
+    location: "The On-Line Encyclopedia of Integer Sequences, https://oeis.org/A006154"
+    relationship: "background"
+    note: >-
+      Gives the recurrence proved here as b_succ, the exponential generating function 1/(1 − sinh x)
+      proved here as b_egf, and the terms checked by b_initial_values.
+    license: "OEIS End-User License Agreement"
+    author_endorsement: "not-contacted"
+  - title: "Arbres minimax et polynômes d'André"
+    authors:
+      - "Dominique Foata"
+      - "Guo-Niu Han"
+    id: "https://doi.org/10.1006/aama.2001.0740"
+    type: "article"
+    location: "Adv. in Appl. Math. 27 (2001), 367–389"
+    relationship: "background"
+    note: >-
+      Introduces the minimax trees counted here (binary, topological and labelled trees with property
+      (M)) and gives their exponential generating function, formula (1.1). The definition used here
+      was compared with it. Hetyei and Reiner use the word minimax for a smaller class of trees.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/Kazeshima/solved-problems/tree/d3e9e4dba628c4f36e0c03dbfed30fa151199524/problems/stephan-oeis-conjectures"
+    relationship: "independent"
+    note: >-
+      A written proof and a Lean 4.19.0 formalization (MinimaxTrees.lean, committed 2026-11-26) of
+      a(2n) = 2^n b(2n) for the two sequences defined by the recurrences of the OEIS entries, with
+      power series over ℝ and √2. Its README says that trees and set partitions are not formalized
+      and that the proof has not been peer reviewed. It was found, and read to compare the scope,
+      by the prior-work search made before this library was written. No code was taken from it. Its
+      generating-function argument also uses uniqueness for a linear differential equation and
+      compares even parts, both equal to 4/(3 − cosh(2√2 x)).
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/7c80b498a51eb13311d72df21992d603934d8e63/proofs/oeis-a080795.lean"
+    relationship: "independent"
+    note: >-
+      A sorry-free Lean proof (committed 2026-11-29, credited to @rgoldman73-dev; statement of
+      2026-11-28 at commit d957f5bb165bdc5b8d9555b7b6cc067b2d3a3dea) of the identity for the two
+      sequences defined by their published exponential generating functions over ℝ. The statement
+      file says that labeled trees and ordered set partitions are not defined or counted. It is not
+      registered on Palomar. It was found by the prior-work search and was not used.
+  - id: "https://github.com/google-deepmind/formal-conjectures/issues/1473"
+    relationship: "other"
+    note: >-
+      The formal-conjectures issue asking for a formalization of the conjecture. The definitions,
+      conjecture and conjecture.variants.egf of Challenge.lean are the same as in the file
+      FormalConjectures/OEIS/80795.lean on branch oeis-80795 of liuhua3251/formal-conjectures (commit
+      8e11876c1c0c06db5e91d2dbb6e62c09bbb9a75e), prepared for this issue together with this
+      repository. A local check recompiles this library inside formal-conjectures (Lean and
+      Mathlib v4.33.1) and proves type_of% of both upstream declarations.
+
+status:
+  scope: >-
+    Proves the seven declarations of Challenge.lean without sorry, native_decide or custom axioms:
+    Stephan's identity for every n (conjecture), its version with the coefficients of 1/(1 − sinh x)
+    (conjecture.variants.egf), the recurrences a_succ and b_succ, the exponential generating function
+    b_egf of A006154, and the first seven terms of both sequences. The definitions count labelled
+    binary trees and lists of finite sets; recurrences and generating functions are theorems. The
+    terms with index at most 4 are obtained by enumeration in the kernel (decide +kernel), without
+    the recurrences.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "OeisA80795.conjecture"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "OeisA80795.conjecture.variants.egf"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude Code (Anthropic) as a coding agent in a local Lean 4 / Mathlib project, compiling with
+        lake and lean one process at a time on an 8 GB machine, under the direction of the
+        maintainer, who chose the problem, required both sequences to be defined by the objects they
+        count, outlined the proof (recurrences, then power series over the rationals) and set the
+        environment and safety constraints. The repository was scaffolded and checked with
+        palomar-kit (init, check --full, typeof).
+      cost:
+        wall_time: "one working session on 2026-12-02"
+        spend_usd: "subscription-based"
+        hardware: "Apple Silicon Mac with 8 GB of memory"
+      prompting_notes: >-
+        The maintainer's instructions asked for a prior-work search first, for definitions of A080795
+        and A006154 as counts of labelled binary trees and of ordered set partitions with their first
+        terms checked by decide, for the recurrences to be derived from these definitions, and for a
+        proof with power series over ℚ that does not use √2.
+  spend_usd: "subscription-based"
+  notes: >-
+    AI-assisted formalization under human direction. Checked with lake --wfail build, #print
+    axioms, a pp.all comparison of the Challenge and Solution declarations, lake comparator with the
+    Lean, NanoDa and con-ron kernels, and a type_of% transfer to formal-conjectures (Lean v4.33.1).
+
+fidelity:
+  divergences: >-
+    The labels are the elements of Fin n instead of 1, ..., n. The identity is stated for all n; the
+    OEIS states it for n > 0, and for n = 0 both sides are 1. Conjecture 85 of Stephan's paper writes
+    "n nodes" where 2n nodes are meant, as in the OEIS entry.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    Self-assessed. The definitions were compared with the OEIS entries and with Foata and Han, and
+    their first terms with the OEIS data (in Lean, and with an independent enumeration script for
+    n ≤ 6); the proofs were checked mechanically as described above. No independent human referee
+    has reviewed the formalization.
+
+alignment:
+  namespace: "OeisA80795"
+  statements:
+    - source: "Stephan (2004), Conjecture 85; OEIS A080795"
+      lean: "OeisA80795.conjecture"
+      module: "Solution"
+      status: "proved"
+      note: "a(2n) = 2^n b(2n) for every n."
+    - source: "Stephan (2004), Conjecture 85, with generating functions"
+      lean: "OeisA80795.conjecture.variants.egf"
+      module: "Solution"
+      status: "proved"
+      note: "a(2n) = 2^n (2n)! [x^(2n)] 1/(1 − sinh x), in the rational power series."
+    - source: "OEIS A080795, recurrence"
+      lean: "OeisA80795.a_succ"
+      module: "Solution"
+      status: "proved"
+      note: "a(n+1) = 2 Σ_{k ≤ n} C(n,k) a(k) a(n−k) − 0^n, in the natural numbers."
+    - source: "OEIS A006154, recurrence of R. Stephan"
+      lean: "OeisA80795.b_succ"
+      module: "Solution"
+      status: "proved"
+      note: "b(n+1) = Σ_{k odd} C(n+1,k) b(n+1−k)."
+    - source: "OEIS A006154, exponential generating function"
+      lean: "OeisA80795.b_egf"
+      module: "Solution"
+      status: "proved"
+      note: "Σ b(n) x^n/n! = 1/(1 − sinh x), in the rational power series."
+    - source: "OEIS A080795, data"
+      lean: "OeisA80795.a_initial_values"
+      module: "Solution"
+      status: "proved"
+      note: "a(0), ..., a(6) = 1, 1, 4, 20, 128, 1024, 9856."
+    - source: "OEIS A006154, data"
+      lean: "OeisA80795.b_initial_values"
+      module: "Solution"
+      status: "proved"
+      note: "b(0), ..., b(6) = 1, 1, 2, 7, 32, 181, 1232."
+
+acknowledgements: >-
+  Built on Lean 4 and Mathlib, in particular BinaryTree, Finset.sum_powerset_apply_card,
+  PowerSeries.derivative and PowerSeries.exp. The repository layout and CI scripts follow the Palomar
+  Registry template (Apache-2.0).

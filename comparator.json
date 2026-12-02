@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA80795.a_initial_values",
+    "OeisA80795.b_initial_values",
+    "OeisA80795.a_succ",
+    "OeisA80795.b_succ",
+    "OeisA80795.b_egf",
+    "OeisA80795.conjecture",
+    "OeisA80795.conjecture.variants.egf"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

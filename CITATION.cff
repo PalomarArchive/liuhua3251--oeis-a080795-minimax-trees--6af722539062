@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "OEIS A080795 in Lean 4: Stephan's identity for minimax trees"
+type: software
+authors:
+  - name: "liuhua"
+license: Apache-2.0
+repository-code: "https://github.com/liuhua3251/oeis-a080795-minimax-trees"
+keywords:
+  - Lean 4
+  - Mathlib
+  - OEIS
+  - minimax trees
+  - ordered set partitions
+  - exponential generating functions
+  - formal power series
+  - formal verification
